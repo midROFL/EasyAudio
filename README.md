@@ -12,6 +12,8 @@ Controls your music and volume on Windows with taps and holds on one key (Pause 
 
 ## Running it
 
+Grab `easyaudio.exe` from [Releases](https://github.com/midROFL/EasyAudio/releases) and run `easyaudio.exe --install` (see below), or build it yourself:
+
 ```powershell
 cargo build --release
 .\target\release\easyaudio.exe
@@ -39,8 +41,19 @@ taskkill /im easyaudio.exe
 
 `--uninstall` stops it starting at login. It leaves the files in `%LOCALAPPDATA%\EasyAudio`, so delete that folder too if you want it gone.
 
+## Releasing
+
+Bump `version` in `Cargo.toml`, commit, then push a matching tag:
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+GitHub Actions runs the tests, builds the exe and publishes it as a release.
+
 ## Good to know
 
 - A single tap waits `tap_gap_ms` before it fires, since it has to rule out a double tap. Triple taps fire right away.
-- Volume and mute follow whatever your default output device is.
+- Volume and mute use the Windows volume keys, so the normal volume pop-up shows. They move in 2% steps, so `volume_step` gets rounded to an even number.
 - With `suppress_key = true` other apps won't see the key.

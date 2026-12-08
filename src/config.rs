@@ -19,7 +19,8 @@ hold_ms = 300      # press longer than this = hold
 tap_gap_ms = 250   # after a release, wait this long for another tap
 repeat_ms = 80     # volume repeat interval while holding
 
-# Volume change per step, in percent.
+# Volume change per step, in percent. Windows moves in 2% steps, so odd
+# numbers get rounded.
 volume_step = 2
 
 # Actions: play_pause, next_track, previous_track, stop, volume_up,

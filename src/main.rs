@@ -89,18 +89,12 @@ fn run(arg: Option<&str>) -> Result<(), String> {
 
     let (tx, rx) = mpsc::channel();
     let worker_cfg = cfg.clone();
-    std::thread::spawn(move || {
-        if let Err(e) = worker(worker_cfg, rx) {
-            fail(&e);
-        }
-    });
+    std::thread::spawn(move || worker(worker_cfg, rx));
 
     hook::run(vk, cfg.suppress_key, tx).map_err(|e| format!("keyboard hook failed: {e}"))
 }
 
-fn worker(cfg: Config, rx: Receiver<KeyEvent>) -> Result<(), String> {
-    let audio =
-        audio::Audio::new(cfg.volume_step).map_err(|e| format!("audio init failed: {e}"))?;
+fn worker(cfg: Config, rx: Receiver<KeyEvent>) {
     let mut detector = Detector::new(Timing {
         hold: Duration::from_millis(cfg.hold_ms),
         tap_gap: Duration::from_millis(cfg.tap_gap_ms),
@@ -112,13 +106,13 @@ fn worker(cfg: Config, rx: Receiver<KeyEvent>) -> Result<(), String> {
         let event = if detector.is_idle() {
             match rx.recv() {
                 Ok(ev) => Some(ev),
-                Err(_) => return Ok(()),
+                Err(_) => return,
             }
         } else {
             match rx.recv_timeout(Duration::from_millis(10)) {
                 Ok(ev) => Some(ev),
                 Err(RecvTimeoutError::Timeout) => None,
-                Err(RecvTimeoutError::Disconnected) => return Ok(()),
+                Err(RecvTimeoutError::Disconnected) => return,
             }
         };
 
@@ -137,7 +131,7 @@ fn worker(cfg: Config, rx: Receiver<KeyEvent>) -> Result<(), String> {
             } else {
                 println!("{g:?} -> {action:?}");
             }
-            if let Err(e) = audio.perform(action) {
+            if let Err(e) = audio::perform(action, cfg.volume_step) {
                 eprintln!("{action:?} failed: {e}");
             }
         }
